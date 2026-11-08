@@ -1289,7 +1289,6 @@ void ICACHE_FLASH_ATTR console_handle_command(struct espconn *pespconn)
         int16_t i;
         struct portmap_table *p;
         ip_addr_t i_ip;
-        enum phy_mode phy;
 
         if (nTokens == 1 || (nTokens == 2 && strcmp(tokens[1], "config") == 0))
         {
@@ -1464,8 +1463,7 @@ void ICACHE_FLASH_ATTR console_handle_command(struct espconn *pespconn)
             }
 #endif
 #if PHY_MODE
-            phy = wifi_get_phy_mode();
-            os_sprintf(response, "Phy mode: %c\r\n", phy == PHY_MODE_11B ? 'b' : phy == PHY_MODE_11G ? 'g' : 'n');
+            os_sprintf(response, "Phy mode: %c\r\n", config.phy_mode == PHY_MODE_11B ? 'b' : config.phy_mode == PHY_MODE_11G ? 'g' : 'n');
             to_console(response);
 #endif
             os_sprintf(response, "Country: %s\r\n",
