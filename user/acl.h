@@ -41,7 +41,10 @@ uint8_t acl_check_packet(uint8_t acl_no, struct pbuf *p);
 void acl_set_deny_cb(packet_deny_cb cb);
 
 void addr2str(uint8_t *buf, uint32_t addr, uint32_t mask);
-void acl_show(uint8_t acl_no, uint8_t *buf);
+/* Longest line: "TCP 255.255.255.255/31:65535 255.255.255.255/31:65535
+   allow_monitor (4294967295 hits)\r\n" = 87 chars + NUL */
+#define ACL_LINE_SIZE 96
+bool acl_show_entry(uint8_t acl_no, uint8_t idx, uint8_t *buf);
 
 #endif /* _ACL_H_ */
 

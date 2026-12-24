@@ -206,36 +206,36 @@ void ICACHE_FLASH_ATTR port2str(uint8_t *buf, uint16_t port)
 	os_sprintf(buf, "%d", port);    
 }
 
-void ICACHE_FLASH_ATTR acl_show(uint8_t acl_no, uint8_t *buf)
+/* Formats entry idx of ACL acl_no into buf (at least ACL_LINE_SIZE bytes).
+   Returns false if there is no such entry. Callers emit one line at a time,
+   so the output size does not depend on the number of entries. */
+bool ICACHE_FLASH_ATTR acl_show_entry(uint8_t acl_no, uint8_t idx, uint8_t *buf)
 {
-int i;
 acl_entry *my_entry;
-uint8_t line[80], addr1[21], addr2[21], port1[6], port2[6];
+uint8_t addr1[21], addr2[21], port1[6], port2[6];
 
     buf[0] = 0;
 
-    if (acl_no >= MAX_NO_ACLS)
-	return;
+    if (acl_no >= MAX_NO_ACLS || idx >= acl_freep[acl_no])
+	return false;
 
-    for(i=0; i<acl_freep[acl_no]; i++) {
-	my_entry = &acl[acl_no][i];
-	addr2str(addr1, my_entry->src, my_entry->s_mask);
-	port2str(port1, my_entry->s_port);
-	addr2str(addr2, my_entry->dest, my_entry->d_mask);
-	port2str(port2, my_entry->d_port);
-	if (my_entry->proto != 0)
-	    os_sprintf(line, "%s %s:%s %s:%s %s%s (%d hits)\r\n",
-		my_entry->proto==IP_PROTO_TCP?"TCP":"UDP", 
-		addr1, port1, addr2, port2,
-		(my_entry->allow & ACL_ALLOW)?"allow":"deny",
-		(my_entry->allow & ACL_MONITOR)?"_monitor":"",
-		my_entry->hit_count);
-	else 
-	    os_sprintf(line, "IP %s %s %s%s (%d hits)\r\n",
-		addr1, addr2,
-		(my_entry->allow & ACL_ALLOW)?"allow":"deny",
-		(my_entry->allow & ACL_MONITOR)?"_monitor":"",
-		my_entry->hit_count);
-        os_memcpy(&buf[os_strlen(buf)], line, os_strlen(line)+1);
-    }
+    my_entry = &acl[acl_no][idx];
+    addr2str(addr1, my_entry->src, my_entry->s_mask);
+    port2str(port1, my_entry->s_port);
+    addr2str(addr2, my_entry->dest, my_entry->d_mask);
+    port2str(port2, my_entry->d_port);
+    if (my_entry->proto != 0)
+	os_sprintf(buf, "%s %s:%s %s:%s %s%s (%u hits)\r\n",
+	    my_entry->proto==IP_PROTO_TCP?"TCP":"UDP",
+	    addr1, port1, addr2, port2,
+	    (my_entry->allow & ACL_ALLOW)?"allow":"deny",
+	    (my_entry->allow & ACL_MONITOR)?"_monitor":"",
+	    my_entry->hit_count);
+    else
+	os_sprintf(buf, "IP %s %s %s%s (%u hits)\r\n",
+	    addr1, addr2,
+	    (my_entry->allow & ACL_ALLOW)?"allow":"deny",
+	    (my_entry->allow & ACL_MONITOR)?"_monitor":"",
+	    my_entry->hit_count);
+    return true;
 }

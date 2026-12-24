@@ -1648,9 +1648,10 @@ void ICACHE_FLASH_ATTR console_handle_command(struct espconn *pespconn)
             {
                 if (!acl_is_empty(i))
                 {
+                    int j;
                     ringbuf_memcpy_into(console_tx_buffer, txt[i], os_strlen(txt[i]));
-                    acl_show(i, response);
-                    to_console(response);
+                    for (j = 0; acl_show_entry(i, j, response); j++)
+                        to_console(response);
                 }
             }
             os_sprintf(response, "Packets denied: %d Packets allowed: %d\r\n",
@@ -1673,8 +1674,15 @@ void ICACHE_FLASH_ATTR console_handle_command(struct espconn *pespconn)
             os_sprintf(response, "MQTT host: %s\r\nMQTT port: %d\r\nMQTT user: %s\r\nMQTT password: %s\r\n",
                        config.mqtt_host, config.mqtt_port, config.mqtt_user, config.locked ? "***" : (char *)config.mqtt_password);
             to_console(response);
-            os_sprintf(response, "MQTT id: %s\r\nMQTT prefix: %s\r\nMQTT QoS: %d\r\nMQTT command topic: %s\r\nMQTT gpio_out topic: %s\r\nMQTT interval: %d s\r\nMQTT mask: %04x\r\n",
-                       config.mqtt_id, config.mqtt_prefix, config.mqtt_qos, config.mqtt_command_topic, config.mqtt_gpio_out_topic, config.mqtt_interval, config.mqtt_topic_mask);
+            // one sprintf per group: id+prefix+topics together can exceed sizeof(response)
+            os_sprintf(response, "MQTT id: %s\r\nMQTT prefix: %s\r\nMQTT QoS: %d\r\n",
+                       config.mqtt_id, config.mqtt_prefix, config.mqtt_qos);
+            to_console(response);
+            os_sprintf(response, "MQTT command topic: %s\r\nMQTT gpio_out topic: %s\r\n",
+                       config.mqtt_command_topic, config.mqtt_gpio_out_topic);
+            to_console(response);
+            os_sprintf(response, "MQTT interval: %d s\r\nMQTT mask: %04x\r\n",
+                       config.mqtt_interval, config.mqtt_topic_mask);
             to_console(response);
             goto command_handled_2;
         }
